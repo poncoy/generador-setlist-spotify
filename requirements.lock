@@ -1,0 +1,7 @@
+# Versiones exactas con las que se probó el proyecto.
+# Si una actualización rompe algo: pip install -r requirements.lock
+spotipy==2.25.1
+selenium==4.33.0
+pandas==2.3.0
+python-dotenv==1.2.3
+requests==2.34.2

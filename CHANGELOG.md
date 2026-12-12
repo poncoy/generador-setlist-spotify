@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.12.0
+- `python3 -m spotify_playlist_builder --check`: autotest de ~30s que verifica
+  credenciales, API de Spotify, scraper de reproducciones (con un tema real) y
+  GetSongBPM. Pensado para correrlo antes de cada evento.
+- Si menos de la mitad de las canciones encontradas trae reproducciones, el
+  reporte final imprime un aviso grande: el scraper probablemente se rompió
+  porque Spotify cambió su HTML (antes quedaba solo como columna vacía).
+- Dependencias con tope de versión mayor en `requirements.txt` y nuevo
+  `requirements.lock` con las versiones exactas probadas.
+
 ## v3.11.0
 - Columna opcional `Spotify` en `canciones.txt` (7ma columna): pegando una
   URL/URI/ID de Spotify ahí, `buscar_track` usa ese track exacto y saltea

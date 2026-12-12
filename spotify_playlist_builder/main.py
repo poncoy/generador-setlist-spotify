@@ -16,6 +16,9 @@ from .song_cache import cargar_cache, guardar_cache
 from .songs import Cancion, cargar_canciones
 from .spotify_api import SpotifyPlaylistClient, ms_a_hhmss
 
+# Si menos de esta fracción de las canciones encontradas trae reproducciones, se avisa.
+UMBRAL_SCRAPER_ROTO = 0.5
+
 COLUMNAS_RESUMEN = [
     "Bloque",
     "Orden",
@@ -254,6 +257,12 @@ def main() -> pd.DataFrame | None:
     print("📡 Método de reproducciones:")
     for metodo, cantidad in df["Método"].value_counts().items():
         print(f"   {metodo}: {cantidad}")
+    if encontradas and con_numeros / encontradas < UMBRAL_SCRAPER_ROTO:
+        print("\n" + "🚨" * 20)
+        print(f"🚨 Solo {con_numeros} de {encontradas} canciones encontradas tienen reproducciones.")
+        print("🚨 El scraper probablemente está roto (Spotify cambió su HTML).")
+        print("🚨 Corré `python3 -m spotify_playlist_builder --check` y avisame.")
+        print("🚨" * 20 + "\n")
 
     duracion_setlist_seg = sum(_hhmss_a_segundos(d) for d in df["Duración (HH:MM:SS)"])
     print(f"🎼 Duración total del setlist: {_formato_duracion(duracion_setlist_seg)}")
