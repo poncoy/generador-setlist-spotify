@@ -70,7 +70,7 @@ botón **Settings** te lleva ahí). Lo que tiene que estar configurado:
 | **Credentials → Client ID** | Copiarlo a `SPOTIFY_CLIENT_ID` en `.env`. |
 | **Credentials → Client secret** | Clic en el ojo para mostrarlo y copiarlo a `SPOTIFY_CLIENT_SECRET` en `.env`. Nunca lo subas a git. |
 | **App details → Redirect URIs** (botón **Edit**) | Agregar **exactamente**: `http://127.0.0.1:8888`, `http://127.0.0.1:8889`, `http://127.0.0.1:9090`, `http://127.0.0.1:9091`, `http://127.0.0.1:8765`, `http://127.0.0.1:8766`. Tiene que ser `127.0.0.1` (no `localhost`) y sin `/` al final. La app prueba los puertos en ese orden, así que alcanza con que uno esté libre; mejor cargarlos todos. Guardar con **Save**. |
-| **User Management** (pestaña de arriba) | La app está en modo desarrollo: **tu cuenta de Spotify (nombre + email) tiene que figurar ahí**, si no el login falla con "User not registered in the Developer Dashboard". Permite hasta 25 usuarios. |
+| **User Management** (pestaña de arriba) | La app está en modo desarrollo: **tu cuenta de Spotify (nombre + email) tiene que figurar ahí**, si no el login falla con "User not registered in the Developer Dashboard". Permite hasta 5 usuarios (tier Personal). |
 | **Web API tier** | `Personal` (el default). Con este tier el endpoint `audio-features` da 403; ver Notas. |
 | **Refresh token lifetime** | `180 days`. Pasado ese plazo sin usarse, hay que volver a autorizar la cuenta en el navegador (la app lo pide sola). |
 | **App scopes** | No se configuran a mano: la app los pide al autenticar (`playlist-modify-public`, `playlist-modify-private`, `user-read-private`, `user-read-email`). |
