@@ -1,7 +1,8 @@
 # Evento: Nombre del evento
-Bloque;Orden;Canción;Artista;País;Versión
-A;1;Come Together;The Beatles;United Kingdom;
-A;2;Black Magic Woman;Santana;Mexico;
-A;3;Smoke on the Water;Deep Purple;United Kingdom;
-B;1;Born to Be Wild;Steppenwolf;United States;
-B;AUX;Crazy Little Thing Called Love;Queen;United Kingdom;Vivo
+Bloque;Orden;Canción;Artista;País;Versión;Spotify
+A;1;Come Together;The Beatles;United Kingdom;;
+A;2;Black Magic Woman;Santana;Mexico;;
+A;3;Smoke on the Water;Deep Purple;United Kingdom;;
+B;1;Born to Be Wild;Steppenwolf;United States;;
+B;2;Hotel California;Eagles;United States;;https://open.spotify.com/track/40riOy7x9W7GXjyGp4pjAv
+B;AUX;Crazy Little Thing Called Love;Queen;United Kingdom;Vivo;
