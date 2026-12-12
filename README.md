@@ -193,7 +193,9 @@ Revisa que el título y el artista estén bien escritos en `canciones.txt`, o pe
 ### Dónde quedan los resultados
 
 - **El CSV:** en la carpeta `resultados/`, con un nombre como `spotify_direct_3.12.1_20261211_175350_11min31seg.csv`.
-- **Las playlists:** en tu cuenta de Spotify, en *Tu biblioteca*.
+- **Las playlists:** en tu cuenta de Spotify, en *Tu biblioteca*. Si el proceso termina bien, las verás así:
+
+![Playlists creadas, visibles en Tu biblioteca de Spotify](docs/img/resultado-spotify.png)
 
 El CSV trae, por canción:
 

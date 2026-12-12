@@ -30,3 +30,6 @@ venv/
 
 # Driver de Chrome (Selenium Manager lo descarga automáticamente)
 chromedriver
+
+# Notas personales (solo local)
+NOTAS-PERSONALES.md
