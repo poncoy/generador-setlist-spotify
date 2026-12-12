@@ -1,4 +1,4 @@
-# Spotify Playlist Builder
+# Generador de Setlist para Spotify
 
 Herramienta personal para armar playlists de Spotify a partir de un setlist de texto (pensada
 para DJs/eventos organizados por bloques). Para cada canción del setlist:
@@ -25,9 +25,8 @@ para DJs/eventos organizados por bloques). Para cada canción del setlist:
    Selenium 4.20+ descarga el driver de Chrome automáticamente (Selenium Manager), no hace
    falta instalar `chromedriver` a mano — sí necesitás tener Google Chrome instalado.
 
-2. Creá una app en el [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
-   y agregá `http://127.0.0.1:8888` (y opcionalmente 8889, 9090, 9091, 8765, 8766) como
-   Redirect URIs.
+2. Configurá la app de Spotify (**paso crítico**: si algo de esto está mal, la app no puede
+   autenticar ni crear playlists). Ver la sección siguiente.
 
 3. Copiá `.env.example` a `.env` y completá `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET`. Si
    además completás `SPOTIFY_SECRET_ROTATED_AT` (fecha en que generaste el secret), la app te
@@ -38,6 +37,26 @@ para DJs/eventos organizados por bloques). Para cada canción del setlist:
 
 4. Copiá `setlists/canciones.ejemplo.txt` a `setlists/canciones.txt` y reemplazalo con tu
    setlist real (o apuntá `CANCIONES_FILE` en `.env` a otra ruta).
+
+## Configurar la app en Spotify for Developers (crítico)
+
+Entrá a **https://developer.spotify.com/dashboard** (con tu cuenta de Spotify) → **Create app**
+(o abrí tu app existente) → pestaña **Basic Information** (se ve al abrir la app; el engranaje /
+botón **Settings** te lleva ahí). Lo que tiene que estar configurado:
+
+| Dónde (en la app) | Qué poner |
+|---|---|
+| **Credentials → Client ID** | Copiarlo a `SPOTIFY_CLIENT_ID` en `.env`. |
+| **Credentials → Client secret** | Clic en el ojo para mostrarlo y copiarlo a `SPOTIFY_CLIENT_SECRET` en `.env`. Nunca lo subas a git. |
+| **App details → Redirect URIs** (botón **Edit**) | Agregar **exactamente**: `http://127.0.0.1:8888`, `http://127.0.0.1:8889`, `http://127.0.0.1:9090`, `http://127.0.0.1:9091`, `http://127.0.0.1:8765`, `http://127.0.0.1:8766`. Tiene que ser `127.0.0.1` (no `localhost`) y sin `/` al final. La app prueba los puertos en ese orden, así que alcanza con que uno esté libre; mejor cargarlos todos. Guardar con **Save**. |
+| **User Management** (pestaña de arriba) | La app está en modo desarrollo: **tu cuenta de Spotify (nombre + email) tiene que figurar ahí**, si no el login falla con "User not registered in the Developer Dashboard". Permite hasta 25 usuarios. |
+| **Web API tier** | `Personal` (el default). Con este tier el endpoint `audio-features` da 403; ver Notas. |
+| **Refresh token lifetime** | `180 days`. Pasado ese plazo sin usarse, hay que volver a autorizar la cuenta en el navegador (la app lo pide sola). |
+| **App scopes** | No se configuran a mano: la app los pide al autenticar (`playlist-modify-public`, `playlist-modify-private`, `user-read-private`, `user-read-email`). |
+
+Ante cualquier problema de login, revisá primero Redirect URIs y User Management, que son las
+dos causas más comunes. Después de configurar, podés verificar todo con
+`python3 -m spotify_playlist_builder --check`.
 
 ## Estructura del proyecto
 
@@ -104,6 +123,19 @@ playlists) y para elegir entre una playlist única o una por bloque. Al terminar
 
 Pensado para bandas de covers: BPM/Energía ayudan a armar la curva del show, Popularidad da una
 idea de qué temas reconoce más el público.
+
+## Mantenimiento: ¿sigue funcionando?
+
+Antes de cada evento (sobre todo si pasaron semanas desde la última corrida):
+
+```bash
+python3 -m spotify_playlist_builder --check
+```
+
+Prueba en ~30s las credenciales, la API de Spotify, el scraper de reproducciones y GetSongBPM, y
+marca con ❌ lo que esté roto. Además, el reporte final avisa en grande si el scraper parece roto.
+Si una actualización de librerías rompe algo: `pip install -r requirements.lock` (versiones exactas
+probadas).
 
 ## Notas
 
