@@ -146,6 +146,24 @@ def _hhmss_a_segundos(hhmmss: str) -> int:
 MINIMO_CANCIONES_SIN_AVISO = 10
 
 
+def _lineas_canciones_con_problemas(df: pd.DataFrame) -> list[str]:
+    """Lista, para el reporte final, qué canciones no se encontraron en Spotify y
+    cuáles se encontraron pero sin número de reproducciones."""
+    lineas = []
+    grupos = (
+        ("No encontrada", "❌ No encontradas en Spotify"),
+        ("No disponible", "⚠️  Encontradas, pero sin reproducciones"),
+    )
+    for valor, titulo in grupos:
+        filas = df[df["Reproducciones"] == valor]
+        if filas.empty:
+            continue
+        lineas.append(f"{titulo} ({len(filas)}):")
+        for _, fila in filas.iterrows():
+            lineas.append(f"   - [{fila['Bloque']} {fila['Orden']}] {fila['Canción']} — {fila['Artista']}")
+    return lineas
+
+
 def _mensajes_estado_setlist(ruta: str, canciones: list[Cancion]) -> list[str]:
     """Arma los avisos de cuándo se actualizó el setlist por última vez, y si
     está vacío o tiene pocas canciones (posible setlist incompleto). Se
@@ -253,6 +271,8 @@ def main() -> pd.DataFrame | None:
     print(f"🕐 Fin:       {hora_fin.strftime('%d/%m/%Y %H:%M:%S')}")
     print(f"⏱️  Duración:  {_formato_duracion(total_time)} para {len(df)} canciones")
     print(f"📈 Encontradas: {encontradas}/{len(df)} | Con reproducciones: {con_numeros}/{len(df)}")
+    for linea in _lineas_canciones_con_problemas(df):
+        print(linea)
 
     print("📡 Método de reproducciones:")
     for metodo, cantidad in df["Método"].value_counts().items():

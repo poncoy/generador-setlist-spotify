@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.12.1
+- El reporte final ahora lista **cuáles** canciones no se encontraron en Spotify
+  y cuáles se encontraron pero sin número de reproducciones (con bloque, orden,
+  título y artista), en vez de solo mostrar el conteo.
+
 ## v3.12.0
 - `python3 -m spotify_playlist_builder --check`: autotest de ~30s que verifica
   credenciales, API de Spotify, scraper de reproducciones (con un tema real) y
