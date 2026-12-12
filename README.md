@@ -1,22 +1,5 @@
 # Generador de Setlist para Spotify
 
-> ## ⚠️ Ruta correcta del proyecto (autor): `/Users/pauloncoy/LaSedlist`
->
-> Todo (correr, editar, `git commit`, `git push`) se hace **solo** desde `~/LaSedlist`, que está
-> **fuera de OneDrive**.
->
-> **Por qué:** el proyecto vivía en OneDrive
-> (`.../OneDrive-Personal/05 Proyectos/Python/LaSedlist - Genera Spotify + CSV`), pero la
-> sincronización constante de un repo git dejó a OneDrive usando más de 100% de CPU y los comandos
-> se colgaban. Se movió a `~/LaSedlist`.
->
-> - **No uses** la carpeta vieja de OneDrive: está desactualizada y hacer commits desde ahí genera conflictos.
-> - **Backup del código:** GitHub (`poncoy/generador-setlist-spotify`).
-> - **No se respaldan solos** (están en `.gitignore` a propósito, por seguridad): `.env` y
->   `setlists/canciones.txt`. Cópialos a mano a OneDrive cuando quieras.
-
----
-
 ## ¿Qué hace este programa?
 
 Tú escribes en un archivo de texto la lista de canciones de tu show (el *setlist*). El programa, solo:
@@ -210,7 +193,9 @@ Revisa que el título y el artista estén bien escritos en `canciones.txt`, o pe
 ### Dónde quedan los resultados
 
 - **El CSV:** en la carpeta `resultados/`, con un nombre como `spotify_direct_3.12.1_20261211_175350_11min31seg.csv`.
-- **Las playlists:** en tu cuenta de Spotify, en *Tu biblioteca*.
+- **Las playlists:** en tu cuenta de Spotify, en *Tu biblioteca*. Si el proceso termina bien, las verás así:
+
+![Playlists creadas, visibles en Tu biblioteca de Spotify](docs/img/resultado-spotify.png)
 
 El CSV trae, por canción:
 
