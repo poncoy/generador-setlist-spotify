@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.12.3
+
+- Creación de playlists: conexión nueva tras el scraping y reintentos ante timeouts, sin duplicar playlists.
+- Búsqueda: ignora acentos, puntuación y espacios invisibles (no encontraba "Entre dos tierras" por `Héroes`/`Heroes`).
+- Nueva opción `--playlists`: crea la(s) playlist(s) desde el último CSV, sin repetir el scraping.
+
+## v3.12.2
+- Bug: los órdenes con decimales (`1.1`, `5.2`, `9.3`) se trataban como `AUX` y
+  esas canciones terminaban al final de la playlist. Ahora se respeta
+  1 < 1.1 < 1.2 < 2 < AUX. La playlist única también se ordena por la columna Orden.
+
 ## v3.12.1
 - El reporte final ahora lista **cuáles** canciones no se encontraron en Spotify
   y cuáles se encontraron pero sin número de reproducciones (con bloque, orden,

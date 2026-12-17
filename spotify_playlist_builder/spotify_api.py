@@ -1,6 +1,7 @@
 """Cliente de la API de Spotify: búsqueda de tracks, género, tonalidad, BPM y demás
 audio-features, y auth OAuth."""
 
+import unicodedata
 from dataclasses import asdict, dataclass
 
 import spotipy
@@ -103,8 +104,15 @@ def _artistas_legibles(track: dict) -> str:
     return ", ".join(a["name"] for a in track["artists"])
 
 
+def _normalizar(texto: str) -> str:
+    """Minúsculas, sin acentos ni puntuación y con espacios simples, para que
+    "Héroes" matchee "Heroes" y "Cielo 2002" matchee "Cielo - 2002"."""
+    sin_acentos = (c for c in unicodedata.normalize("NFKD", texto.lower()) if not unicodedata.combining(c))
+    return " ".join("".join(c if c.isalnum() else " " for c in sin_acentos).split())
+
+
 def _nombre_y_artistas(track: dict) -> tuple[str, list[str]]:
-    return track["name"].lower(), [a["name"].lower() for a in track["artists"]]
+    return _normalizar(track["name"]), [_normalizar(a["name"]) for a in track["artists"]]
 
 
 def _tiene_alguno(texto: str, marcadores: tuple[str, ...]) -> bool:
@@ -127,7 +135,9 @@ def _score_track(track: dict, cancion: str, artista: str, version_pedida: str = 
     (remix, acústico, karaoke, etc.), sin descartarlas del todo por si son lo
     único disponible en Spotify."""
     track_name, track_artists = _nombre_y_artistas(track)
-    cancion_lower, artista_lower = cancion.lower(), artista.lower()
+    cancion_lower, artista_lower = _normalizar(cancion), _normalizar(artista)
+    if not track_name or not cancion_lower:
+        return 0
 
     if track_name == cancion_lower:
         score = 4
@@ -138,7 +148,7 @@ def _score_track(track: dict, cancion: str, artista: str, version_pedida: str = 
     else:
         return 0
 
-    if not any(artista_lower in a or a in artista_lower for a in track_artists):
+    if not any(a and (artista_lower in a or a in artista_lower) for a in track_artists):
         return 0
     score += 2
 
@@ -233,6 +243,11 @@ class SpotifyPlaylistClient:
 
         print("\n❌ No se pudo establecer conexión OAuth en ningún puerto")
         return False
+
+    def renovar_conexion_usuario(self) -> None:
+        """Abre una sesión HTTP nueva reutilizando el login. La original pasa
+        ociosa todo el scraping (~15 min) y suele colgarse en el primer request."""
+        self.sp_user = spotipy.Spotify(auth_manager=self.sp_user.auth_manager, requests_timeout=REQUESTS_TIMEOUT)
 
     def _cliente_para_audio_features(self) -> spotipy.Spotify:
         return self.sp_user if self.sp_user else self.sp_search
