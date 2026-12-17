@@ -22,11 +22,22 @@ SPOTIFY_ID_SOLO = re.compile(r"[A-Za-z0-9]{22}")
 @dataclass
 class Cancion:
     bloque: str
-    orden: int
+    orden: str  # tal como está en el archivo: "2", "1.3", "AUX"...
     cancion: str
     artista: str
     version: str = ""  # "vivo" para forzar esa versión; vacío = detección automática
     spotify_id: str = ""  # fija un track exacto, salteando la búsqueda por completo
+
+
+def clave_orden(orden: str) -> tuple[float, ...]:
+    """Clave para ordenar por la columna Orden: 1 < 1.1 < 1.2 < 1.10 < 2 < AUX.
+
+    Todo lo que no sea numérico (AUX, vacío) va al final del bloque.
+    """
+    partes = orden.strip().replace(",", ".").split(".")
+    if all(p.isdecimal() for p in partes):
+        return tuple(int(p) for p in partes)
+    return (float("inf"),)
 
 
 def _extraer_spotify_id(texto: str) -> str:
@@ -113,16 +124,11 @@ def cargar_canciones(ruta: str) -> tuple[list[Cancion], str | None]:
         version = partes[5].strip() if len(partes) >= 6 else ""
         spotify_id = _extraer_spotify_id(partes[6]) if len(partes) >= 7 else ""
 
-        try:
-            orden_num = int(orden)
-        except ValueError:
-            orden_num = 999
-
         if cancion and artista:
             canciones.append(
                 Cancion(
                     bloque=bloque,
-                    orden=orden_num,
+                    orden=orden,
                     cancion=cancion,
                     artista=artista,
                     version=version,

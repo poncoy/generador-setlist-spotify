@@ -1,5 +1,6 @@
 """Punto de entrada: procesa el setlist, obtiene datos de Spotify y arma la(s) playlist(s)."""
 
+import glob
 import os
 import time
 from datetime import datetime
@@ -191,6 +192,39 @@ def _mensajes_estado_setlist(ruta: str, canciones: list[Cancion]) -> list[str]:
         )
 
     return mensajes
+
+
+def playlists_desde_ultimo_csv() -> None:
+    """Crea la(s) playlist(s) con el último CSV, sin repetir el scraping. Las
+    canciones que habían quedado sin encontrar se vuelven a buscar."""
+    archivos = glob.glob(os.path.join(RESULTADOS_DIR, "*.csv"))
+    if not archivos:
+        print(f"❌ No hay ningún CSV en '{RESULTADOS_DIR}/'. Corré primero el programa normal.")
+        return
+    ultimo = max(archivos, key=os.path.getmtime)
+    print(f"📄 Usando {ultimo}")
+
+    credenciales = cargar_credenciales()
+    if not credenciales:
+        return
+    _, nombre_evento = cargar_canciones(CANCIONES_FILE)
+    filas = pd.read_csv(ultimo, dtype=str, keep_default_na=False).to_dict("records")
+
+    cache_canciones = cargar_cache()
+    client = SpotifyPlaylistClient(credenciales, cache=cache_canciones)
+    for fila in filas:
+        if fila["URI"]:
+            continue
+        print(f"🔍 Buscando de nuevo: '{fila['Canción']}' por '{fila['Artista']}'")
+        track = client.buscar_track(fila["Canción"], fila["Artista"])
+        if track:
+            fila.update(URI=track.uri, Reproducciones="No disponible")
+    guardar_cache(cache_canciones)
+
+    if not client.autenticar_usuario():
+        return
+    opcion = input("\n¿Playlist única (1) o una por bloque (2)?: ").strip()
+    crear_playlist_spotify(client, nombre_evento, filas, opcion == "2")
 
 
 def main() -> pd.DataFrame | None:

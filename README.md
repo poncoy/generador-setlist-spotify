@@ -131,7 +131,7 @@ B;AUX;Crazy Little Thing Called Love;Queen;United Kingdom;Vivo;
 | Columna | ¿Obligatoria? | Qué poner |
 |---|---|---|
 | **Bloque** | Sí | Una letra o nombre para agrupar canciones (A, B, ...). Si eliges "una playlist por bloque", se crea una por cada bloque. |
-| **Orden** | Sí | Un número (1, 2, 3...) o `AUX`. Las `AUX` (canciones de reserva) van al final de su bloque. |
+| **Orden** | Sí | Un número (1, 2, 3...), un subnúmero para canciones que van seguidas (1.1, 1.2, 1.3) o `AUX`. Las `AUX` (canciones de reserva) van al final de su bloque. |
 | **Canción** | Sí | El título. |
 | **Artista** | Sí | La banda o el artista. |
 | **País** | No | Solo es una referencia tuya; el programa no la usa. |
