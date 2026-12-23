@@ -199,7 +199,7 @@ def playlists_desde_ultimo_csv() -> None:
     canciones que habían quedado sin encontrar se vuelven a buscar."""
     archivos = glob.glob(os.path.join(RESULTADOS_DIR, "*.csv"))
     if not archivos:
-        print(f"❌ No hay ningún CSV en '{RESULTADOS_DIR}/'. Corré primero el programa normal.")
+        print(f"❌ No hay ningún CSV en '{RESULTADOS_DIR}/'. Ejecuta primero el programa normal.")
         return
     ultimo = max(archivos, key=os.path.getmtime)
     print(f"📄 Usando {ultimo}")
@@ -315,7 +315,7 @@ def main() -> pd.DataFrame | None:
         print("\n" + "🚨" * 20)
         print(f"🚨 Solo {con_numeros} de {encontradas} canciones encontradas tienen reproducciones.")
         print("🚨 El scraper probablemente está roto (Spotify cambió su HTML).")
-        print("🚨 Corré `python3 -m spotify_playlist_builder --check` y avisame.")
+        print("🚨 Ejecuta `python3 -m spotify_playlist_builder --check` para diagnosticarlo.")
         print("🚨" * 20 + "\n")
 
     duracion_setlist_seg = sum(_hhmss_a_segundos(d) for d in df["Duración (HH:MM:SS)"])

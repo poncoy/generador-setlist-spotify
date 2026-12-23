@@ -2,7 +2,7 @@
 
 Ninguna de las dos tiene una expiración forzada por el proveedor, pero es
 buena práctica revisarlas/rotarlas cada cierto tiempo. Esto avisa en cada
-corrida, con urgencia creciente, cuando se acerca la fecha que vos elegiste
+corrida, con urgencia creciente, cuando se acerca la fecha que tú elegiste
 para hacerlo (`*_ROTATED_AT` + `*_ROTATION_DAYS` en el .env).
 """
 
@@ -28,7 +28,7 @@ def verificar_rotacion(nombre: str, rotado_en: date | None, rotacion_dias: int, 
     dias = dias_hasta_rotacion(rotado_en, rotacion_dias, hoy)
 
     if dias <= 0:
-        print(f"🔴 URGENTE: pasaron {-dias} día(s) del plazo que te pusiste para revisar {nombre}. Revisalo en {url}")
+        print(f"🔴 URGENTE: pasaron {-dias} día(s) del plazo que te pusiste para revisar {nombre}. Revísalo en {url}")
     elif dias <= 3:
         print(f"🔴 Quedan {dias} día(s) para revisar {nombre} ({url})")
     elif dias <= 7:

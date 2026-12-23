@@ -51,5 +51,5 @@ def verificar() -> bool:
         bpm_ok = True
 
     todo_ok = scraper_ok and bpm_ok
-    print("\n" + ("🎉 Todo funciona." if todo_ok else "⚠️  Hay algo roto, revisá lo marcado con ❌."))
+    print("\n" + ("🎉 Todo funciona." if todo_ok else "⚠️  Hay algo roto, revisa lo marcado con ❌."))
     return todo_ok

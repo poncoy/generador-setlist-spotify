@@ -71,7 +71,7 @@ def cargar_canciones(ruta: str) -> tuple[list[Cancion], str | None]:
     versión en la búsqueda de Spotify en vez de la de estudio); Spotify es
     una URL/URI/ID de Spotify opcional que fija el track exacto, salteando
     la búsqueda por completo (para cuando hay varias copias idénticas del
-    mismo tema en Spotify y necesitás una en particular).
+    mismo tema en Spotify y necesitas una en particular).
     La primera línea puede declarar el evento: `# Evento: Nombre`.
     """
     if not os.path.exists(ruta):

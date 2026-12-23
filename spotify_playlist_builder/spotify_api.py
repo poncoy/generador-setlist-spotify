@@ -219,7 +219,7 @@ class SpotifyPlaylistClient:
         for puerto in PUERTOS_OAUTH:
             redirect_uri = f"http://127.0.0.1:{puerto}"
             print(f"\n🔐 Intentando autenticación OAuth en puerto {puerto}...")
-            print(f"⚠️  Asegurate de tener esta Redirect URI en tu Spotify Dashboard: {redirect_uri}")
+            print(f"⚠️  Asegúrate de tener esta Redirect URI en tu Spotify Dashboard: {redirect_uri}")
 
             auth = SpotifyOAuth(
                 client_id=self._credenciales.client_id,

@@ -39,7 +39,7 @@ def cargar_credenciales() -> Credenciales | None:
 
     if not client_id or not client_secret:
         print("⚠️  No se encontraron SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET.")
-        print("    Copiá .env.example a .env y completá tus credenciales de Spotify.")
+        print("    Copia .env.example a .env y completa tus credenciales de Spotify.")
         return None
 
     rotacion_dias = int(os.environ.get("SPOTIFY_SECRET_ROTATION_DAYS", ROTACION_DIAS_DEFAULT))

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.12.4
+
+- Pruebas automáticas (`tests/`).
+- Mensajes en español neutro y correcciones de documentación.
+
 ## 3.12.3
 
 - Creación de playlists: conexión nueva tras el scraping y reintentos ante timeouts, sin duplicar playlists.

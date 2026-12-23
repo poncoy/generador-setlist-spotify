@@ -1,5 +1,7 @@
 # Generador de Setlist para Spotify
 
+**Stack:** Python · Spotify Web API (spotipy) · Selenium · pandas · GetSongBPM
+
 ## ¿Qué hace este programa?
 
 Tú escribes en un archivo de texto la lista de canciones de tu show (el *setlist*). El programa, solo:
@@ -193,9 +195,9 @@ Revisa que el título y el artista estén bien escritos en `canciones.txt`, o pe
 ### Dónde quedan los resultados
 
 - **El CSV:** en la carpeta `resultados/`, con un nombre como `spotify_direct_3.12.1_20261211_175350_11min31seg.csv`.
-- **Las playlists:** en tu cuenta de Spotify, en *Tu biblioteca*. Si el proceso termina bien, las verás así:
+- **Las playlists:** en tu cuenta de Spotify, en *Tu biblioteca*. Así se ve una playlist creada por el programa, en el mismo orden del setlist:
 
-![Playlists creadas, visibles en Tu biblioteca de Spotify](docs/img/resultado-spotify.png)
+![Playlist del bloque A creada por el programa](docs/img/resultado-spotify.png)
 
 El CSV trae, por canción:
 
@@ -229,7 +231,7 @@ En unos 30 segundos prueba tus claves, la conexión con Spotify, la lectura de r
 
 Si completaste `SPOTIFY_SECRET_ROTATED_AT` en `.env`, el programa te avisa cuando faltan 15, 7 y 3 días para cumplirse 90 días desde esa fecha. **Es solo un recordatorio de buena práctica:** Spotify no vence el Client secret por sí solo, y nada se rompe si lo ignoras. Lo mismo vale para `GETSONGBPM_KEY_ROTATED_AT` con la key de GetSongBPM.
 
-Para cambiar la clave de Spotify: Dashboard → tu app → *Settings* → *View client secret* → *Reset secret*; pega el nuevo valor en `.env` y actualiza la fecha.
+Para cambiar la clave de Spotify: Dashboard → tu app → pestaña *Basic Information* → *View client secret*, y desde ahí genera uno nuevo; pega el nuevo valor en `.env` y actualiza la fecha.
 
 ### Autorización de Spotify
 
@@ -256,6 +258,12 @@ Pasados 180 días sin usarla, Spotify pide autorizar la cuenta de nuevo. El prog
 
 ## Datos técnicos (para desarrolladores)
 
+Pruebas (orden del setlist, lectura del archivo y elección de versión; no usan red ni claves):
+
+```bash
+python3 -m unittest discover -s tests
+```
+
 ```
 Execute.command                # doble clic para correr todo (macOS)
 spotify_playlist_builder/      # el paquete (main, spotify_api, scraper, songs, getsongbpm, check...)
@@ -264,6 +272,7 @@ setlists/
   canciones.txt                # tu setlist real (gitignored)
 resultados/                    # CSV generados (gitignored)
 docs/img/                      # capturas de este README
+tests/                         # pruebas automáticas
 requirements.txt               # dependencias con rango de versiones
 requirements.lock              # versiones exactas con las que se probó
 CHANGELOG.md                   # historial de cambios

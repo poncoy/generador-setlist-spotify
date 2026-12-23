@@ -8,4 +8,4 @@ echo ""
 python3 -m spotify_playlist_builder
 
 echo ""
-read -p "Presioná Enter para cerrar esta ventana..."
+read -p "Presiona Enter para cerrar esta ventana..."
