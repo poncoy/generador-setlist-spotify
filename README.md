@@ -1,5 +1,7 @@
 # Generador de Setlist para Spotify
 
+[![Pruebas](https://github.com/poncoy/generador-setlist-spotify/actions/workflows/tests.yml/badge.svg)](https://github.com/poncoy/generador-setlist-spotify/actions/workflows/tests.yml)
+
 **Stack:** Python · Spotify Web API (spotipy) · Selenium · pandas · GetSongBPM
 
 ## ¿Qué hace este programa?
