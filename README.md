@@ -15,7 +15,7 @@ Tú escribes en un archivo de texto la lista de canciones de tu show (el *setlis
 
 Está pensado para bandas de covers: el BPM y la popularidad ayudan a armar el orden del show.
 
-> **Tiempo:** unos 10 minutos para 40 canciones. Las canciones que ya procesaste en otra ocasión se recuerdan, así que las siguientes veces es más rápido.
+> **Tiempo:** unos 4 minutos para 50 canciones que ya procesaste antes. La primera vez puede tardar algo más, porque todavía no están guardadas.
 
 ## ¿Qué necesito?
 
@@ -253,14 +253,14 @@ Pasados 180 días sin usarla, Spotify pide autorizar la cuenta de nuevo. El prog
 | Reproducciones **"No disponible"** en muchas canciones | Spotify pudo haber cambiado su página web. Al final del reporte aparece un aviso 🚨 grande; corre `--check` y avísale al autor. |
 | **BPM y tonalidad vacíos** | Falta la API key de GetSongBPM ([paso 5](#paso-5-opcional-bpm-y-tonalidad-con-getsongbpm)). |
 | Un aviso con **403** de `audio-features` | Es normal y esperado: Spotify no da ese dato a apps nuevas. No es un error. |
-| Falló la creación de playlist, ¿perdí todo? | No: el CSV se guarda **antes** de crear las playlists. |
+| Falló la creación de playlist, ¿perdí todo? | No: el CSV se guarda **antes** de crear las playlists. Para crearlas desde el último CSV, sin repetir todo: `python3 -m spotify_playlist_builder --playlists`. |
 | Una canción quedó mal guardada de una corrida anterior | Los datos se recuerdan en `.cache_canciones.json`. Borra ese archivo (se regenera solo) o fija la canción con el enlace en la columna *Spotify*. |
 
 ---
 
 ## Datos técnicos (para desarrolladores)
 
-Pruebas (orden del setlist, lectura del archivo y elección de versión; no usan red ni claves):
+Pruebas (setlist, elección de versión, errores de red, reproducciones, BPM, caché y reporte; no usan red ni claves):
 
 ```bash
 python3 -m unittest discover -s tests
@@ -283,7 +283,7 @@ CHANGELOG.md                   # historial de cambios
 - **Spotify Web API** (con `spotipy`) para buscar tracks y crear playlists.
 - **Selenium + Chrome headless** para leer las reproducciones de la web de Spotify (la API pública no las expone): primero la sección "Popular" del artista y, si el tema no está ahí, su página individual. Puede romperse si Spotify cambia su HTML.
 - **GetSongBPM** como alternativa de BPM/tonalidad cuando `audio-features` da 403 (apps sin *Extended Quota Mode* desde nov-2024).
-- **Caché** persistente (`.cache_canciones.json`) con los datos que no cambian entre corridas; la popularidad y las reproducciones se piden siempre frescas.
+- **Caché** persistente (`.cache_canciones.json`) con los datos que no cambian entre corridas (incluido el BPM); la popularidad y las reproducciones se piden siempre frescas.
 - Si una actualización de librerías rompe algo: `pip install -r requirements.lock`.
 - Proyecto personal para uso propio y bajo demanda; no está pensado para correr a gran escala.
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.12.5
+
+- Velocidad: 52 canciones en 3 min 49 s (antes, 13 min 30 s). Chrome abría una ventana angosta en la que Spotify oculta las reproducciones, y cada canción esperaba 12 s de más.
+- Si falla una canción (por ejemplo, por un corte de red), el proceso continúa y el CSV se guarda.
+- La API key de GetSongBPM ya no aparece en los mensajes de error.
+- Setlist: avisa de todas las líneas que omite, no solo de las primeras.
+- `--playlists` respeta las columnas Versión y Spotify al volver a buscar canciones.
+- Búsqueda: "Alive" ya no se confunde con "live" (se comparan palabras completas).
+- GetSongBPM: ya no usa el BPM de otro artista.
+- Reproducciones: ya no se pueden confundir con los oyentes mensuales.
+- Caché: guarda el BPM de GetSongBPM y vuelve a pedir el género si quedó "Desconocido".
+- Seguridad: Chrome conserva sus protecciones y la app ya no pide permisos de email ni perfil de Spotify.
+- Reporte y CSV separados de `main()`, sin código repetido, y 21 pruebas nuevas.
+
 ## 3.12.4
 
 - Pruebas automáticas (`tests/`).
