@@ -111,8 +111,7 @@ def cargar_canciones(ruta: str) -> tuple[list[Cancion], str | None]:
         partes, separador_usado = _detectar_separador(linea)
 
         if len(partes) < 4:
-            if i <= 5:
-                print(f"   ⚠️ Línea {i + 1} ignorada (formato incorrecto): '{linea}'")
+            print(f"   ⚠️ Línea {i + 1} ignorada (formato incorrecto): '{linea}'")
             continue
 
         if separador_detectado is None and separador_usado:
@@ -135,6 +134,8 @@ def cargar_canciones(ruta: str) -> tuple[list[Cancion], str | None]:
                     spotify_id=spotify_id,
                 )
             )
+        else:
+            print(f"   ⚠️ Línea {i + 1} ignorada (canción o artista vacío): '{linea}'")
 
     print(f"   ✅ {len(canciones)} canciones cargadas correctamente")
     return canciones, nombre_evento

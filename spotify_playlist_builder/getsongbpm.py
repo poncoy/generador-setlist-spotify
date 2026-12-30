@@ -35,18 +35,23 @@ def buscar_bpm_y_tonalidad(api_key: str, cancion: str, artista: str) -> tuple[fl
         )
         respuesta.raise_for_status()
         datos = respuesta.json()
+
+        resultados = datos.get("search")
+        if not isinstance(resultados, list):
+            return None, None
+
+        mejor = _mejor_resultado(resultados, cancion, artista)
+        if not mejor:
+            return None, None
+
+        bpm = float(mejor["tempo"]) if mejor.get("tempo") else None
+        tonalidad = mejor.get("key_of") or None
+        return bpm, tonalidad
     except Exception as e:
-        print(f"   ⚠️ Error consultando GetSongBPM: {e}")
+        # No imprimir la excepción: su texto puede incluir la URL con la api_key.
+        detalle = type(e).__name__
+        respuesta_error = getattr(e, "response", None)
+        if respuesta_error is not None:
+            detalle += f" (HTTP {respuesta_error.status_code})"
+        print(f"   ⚠️ Error consultando GetSongBPM: {detalle}")
         return None, None
-
-    resultados = datos.get("search")
-    if not isinstance(resultados, list):
-        return None, None
-
-    mejor = _mejor_resultado(resultados, cancion, artista)
-    if not mejor:
-        return None, None
-
-    bpm = float(mejor["tempo"]) if mejor.get("tempo") else None
-    tonalidad = mejor.get("key_of") or None
-    return bpm, tonalidad

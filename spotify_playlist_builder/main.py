@@ -11,7 +11,7 @@ from . import __version__
 from .config import CANCIONES_FILE, RESULTADOS_DIR, cargar_credenciales
 from .getsongbpm import buscar_bpm_y_tonalidad
 from .playlist import crear_playlist_spotify
-from .scraper import ReproduccionesScraper
+from .scraper import METODO_NO_ENCONTRADO, ReproduccionesScraper
 from .secret_rotation import verificar_rotacion_secreto
 from .song_cache import cargar_cache, guardar_cache
 from .songs import Cancion, cargar_canciones
@@ -71,7 +71,12 @@ def procesar_cancion(
         "Método": "No encontrada",
     }
 
-    track = client.buscar_track(cancion.cancion, cancion.artista, cancion.version, cancion.spotify_id)
+    try:
+        track = client.buscar_track(cancion.cancion, cancion.artista, cancion.version, cancion.spotify_id)
+    except Exception as e:
+        print(f"   ⚠️ Error al buscar en Spotify: {type(e).__name__}")
+        resultado["Método"] = "Error al buscar"
+        return resultado
     if not track:
         return resultado
 
@@ -79,7 +84,11 @@ def procesar_cancion(
         f"   📍 {track.nombre} - {track.artista} | Género: {track.genero} | Tonalidad: {track.tonalidad} "
         f"| BPM: {track.bpm} | Popularidad: {track.popularidad}"
     )
-    reproducciones, metodo = scraper.obtener(track.id, track.url, track.artist_url, track.nombre)
+    try:
+        reproducciones, metodo = scraper.obtener(track.id, track.url, track.artist_url, track.nombre)
+    except Exception as e:
+        print(f"   ⚠️ Error al leer reproducciones: {type(e).__name__}")
+        reproducciones, metodo = None, METODO_NO_ENCONTRADO
 
     resultado.update(
         Canción=track.nombre,

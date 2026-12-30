@@ -36,6 +36,8 @@ USER_AGENT = (
 def _crear_driver() -> webdriver.Chrome:
     options = Options()
     options.add_argument("--headless")
+    # Con la ventana headless por defecto (756 px) Spotify oculta la columna de reproducciones.
+    options.add_argument("--window-size=1920,1080")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--disable-blink-features=AutomationControlled")
@@ -66,9 +68,9 @@ def _primer_numero_de_elementos(elementos, requiere_visible: bool = False) -> in
     for elemento in elementos:
         try:
             texto = elemento.text.strip()
+            if requiere_visible and not elemento.is_displayed():
+                continue
         except Exception:
-            continue
-        if requiere_visible and not elemento.is_displayed():
             continue
         numero = _parsear_numero_valido(texto)
         if numero:
@@ -82,7 +84,7 @@ def _esperar_reproducciones(driver, timeout: float = 12, intervalo: float = 0.5)
     (algunas páginas cargan en 2s, otras tardan bastante más)."""
     limite = time.time() + timeout
     while time.time() < limite:
-        numero = _buscar_en_selectores_especificos(driver)
+        numero = _buscar_en_selectores_especificos(driver) or _buscar_en_elementos_de_estadisticas(driver)
         if numero:
             return numero
         time.sleep(intervalo)
@@ -206,7 +208,7 @@ class ReproduccionesScraper:
             if reproducciones:
                 return reproducciones
 
-            for metodo in (_buscar_en_elementos_de_estadisticas, _buscar_por_contexto_en_page_source, _ultimo_intento):
+            for metodo in (_buscar_por_contexto_en_page_source, _ultimo_intento):
                 reproducciones = metodo(driver)
                 if reproducciones:
                     return reproducciones
