@@ -57,7 +57,10 @@ REQUESTS_TIMEOUT = 20
 MARCADORES_VIVO = (
     "vivo", "live", "en directo", "en concierto", "concierto", "unplugged", "gira", "tour",
 )
-MARCADORES_OTRA_VERSION = ("remix", "demo", "instrumental", "karaoke", "remaster", "acustic", "acústic")
+MARCADORES_OTRA_VERSION = (
+    "remix", "remixed", "demo", "instrumental", "karaoke", "remaster", "remastered",
+    "remasterizado", "remasterizada", "acustico", "acustica", "acoustic",
+)
 
 VALORES_VERSION_VIVO = ("vivo", "en vivo", "live")
 
@@ -116,7 +119,8 @@ def _nombre_y_artistas(track: dict) -> tuple[str, list[str]]:
 
 
 def _tiene_alguno(texto: str, marcadores: tuple[str, ...]) -> bool:
-    return any(marcador in texto for marcador in marcadores)
+    """Compara palabras completas; `texto` debe venir de `_normalizar`."""
+    return any(f" {marcador} " in f" {texto} " for marcador in marcadores)
 
 
 def _quiere_vivo(cancion_lower: str, version_pedida: str) -> bool:
@@ -312,6 +316,17 @@ class SpotifyPlaylistClient:
         print(f"   📌 Usando track fijado: {track['name']} - {_artistas_legibles(track)}")
         return self._track_a_info(track)
 
+    def recordar_bpm(
+        self, cancion: str, artista: str, version_pedida: str, bpm: float, tonalidad: str | None
+    ) -> None:
+        """Guarda en la entrada del caché el BPM/tonalidad obtenidos fuera de Spotify."""
+        datos = self._cache.get(clave_cache(cancion, artista, version_pedida))
+        if datos is None:
+            return
+        datos["bpm"] = bpm
+        if tonalidad:
+            datos["tonalidad"] = tonalidad
+
     def buscar_track(
         self, cancion: str, artista: str, version_pedida: str = "", spotify_id: str = ""
     ) -> TrackInfo | None:
@@ -321,7 +336,9 @@ class SpotifyPlaylistClient:
         propio título ya pida otra cosa.
 
         Si `spotify_id` viene seteado (columna Spotify de canciones.txt), se usa
-        ese track exacto y se saltea toda la búsqueda/caché por nombre — es la
+        ese track exacto y se saltea la búsqueda por nombre; si el caché ya
+        tiene ese mismo ID se usa el caché, y si no, el enlace manda y lo
+        sobrescribe — es la
         única forma de resolver canciones con varias copias idénticas en
         Spotify (mismo título/artista, distinto ID) donde no hay ninguna señal
         textual para elegir la correcta.
@@ -331,7 +348,7 @@ class SpotifyPlaylistClient:
         se vuelve a pedir siempre, ya sea de un track nuevo o de uno cacheado."""
         clave = clave_cache(cancion, artista, version_pedida)
 
-        if spotify_id:
+        if spotify_id and self._cache.get(clave, {}).get("id") != spotify_id:
             info = self._track_fijado(spotify_id, cancion)
             if info:
                 self._cache[clave] = asdict(info)
@@ -341,6 +358,10 @@ class SpotifyPlaylistClient:
         if clave in self._cache:
             datos = dict(self._cache[clave])
             datos["popularidad"] = self._popularidad_actual(datos["id"], datos.get("popularidad", 0))
+            if datos.get("genero") == "Desconocido":
+                genero = self._genero_de_artista(datos["artist_url"].split("/")[-1])
+                if genero != "Desconocido":
+                    datos["genero"] = self._cache[clave]["genero"] = genero
             info = TrackInfo(**datos)
             print(f"   ⚡ Encontrada en caché: {info.nombre} - {info.artista}")
             return info

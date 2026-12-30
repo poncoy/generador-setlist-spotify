@@ -116,6 +116,7 @@ def procesar_cancion(
             print(f"   🥁 BPM/tonalidad vía GetSongBPM: {bpm} / {tonalidad}")
             resultado["BPM"] = bpm
             resultado["Tonalidad"] = tonalidad or resultado["Tonalidad"]
+            client.recordar_bpm(cancion.cancion, cancion.artista, cancion.version, bpm, tonalidad)
 
     return resultado
 
@@ -216,7 +217,8 @@ def playlists_desde_ultimo_csv() -> None:
     credenciales = cargar_credenciales()
     if not credenciales:
         return
-    _, nombre_evento = cargar_canciones(CANCIONES_FILE)
+    canciones, nombre_evento = cargar_canciones(CANCIONES_FILE)
+    del_setlist = {(c.cancion, c.artista): c for c in canciones}
     filas = pd.read_csv(ultimo, dtype=str, keep_default_na=False).to_dict("records")
 
     cache_canciones = cargar_cache()
@@ -225,7 +227,9 @@ def playlists_desde_ultimo_csv() -> None:
         if fila["URI"]:
             continue
         print(f"🔍 Buscando de nuevo: '{fila['Canción']}' por '{fila['Artista']}'")
-        track = client.buscar_track(fila["Canción"], fila["Artista"])
+        cancion = del_setlist.get((fila["Canción"], fila["Artista"]))
+        version, spotify_id = (cancion.version, cancion.spotify_id) if cancion else ("", "")
+        track = client.buscar_track(fila["Canción"], fila["Artista"], version, spotify_id)
         if track:
             fila.update(URI=track.uri, Reproducciones="No disponible")
     guardar_cache(cache_canciones)

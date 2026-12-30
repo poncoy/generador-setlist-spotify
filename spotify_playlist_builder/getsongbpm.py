@@ -9,20 +9,33 @@ Atribución de datos: https://getsongbpm.com
 
 import requests
 
+from .spotify_api import _normalizar
+
 BASE_URL = "https://api.getsong.co/search/"
 
 
 def _mejor_resultado(resultados: list[dict], cancion: str, artista: str) -> dict | None:
-    """Entre los resultados, prioriza los que tienen tempo real (no nulo) y
-    coinciden con el artista buscado; entre esos, el título más parecido."""
-    candidatos = [r for r in resultados if r.get("tempo")]
+    """Entre los resultados con tempo real (no nulo) y del artista buscado
+    (o de alguno de ellos, si vienen varios), prioriza el título igual y luego
+    el artista exactamente igual. None si ninguno es del artista."""
+    cancion_norm, artista_norm = _normalizar(cancion), _normalizar(artista)
+
+    def coincide(resultado: dict) -> bool:
+        nombre = _normalizar(resultado["artist"]["name"])
+        return bool(nombre) and (
+            f" {nombre} " in f" {artista_norm} " or f" {artista_norm} " in f" {nombre} "
+        )
+
+    candidatos = [r for r in resultados if r.get("tempo") and coincide(r)]
     if not candidatos:
         return None
-
-    exactos = [r for r in candidatos if r["artist"]["name"].strip().lower() == artista.strip().lower()]
-    pool = exactos or candidatos
-    pool.sort(key=lambda r: r["title"].strip().lower() != cancion.strip().lower())
-    return pool[0]
+    return min(
+        candidatos,
+        key=lambda r: (
+            _normalizar(r["title"]) != cancion_norm,
+            _normalizar(r["artist"]["name"]) != artista_norm,
+        ),
+    )
 
 
 def buscar_bpm_y_tonalidad(api_key: str, cancion: str, artista: str) -> tuple[float | None, str | None]:

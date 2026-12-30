@@ -132,6 +132,8 @@ def _buscar_por_contexto_en_page_source(driver) -> int | None:
             continue
         start, end = max(0, match.start() - 100), min(len(page_source), match.end() + 100)
         contexto = page_source[start:end].lower()
+        if "listener" in contexto or "oyente" in contexto:  # oyentes mensuales, no reproducciones
+            continue
         if any(palabra in contexto for palabra in palabras_relevantes):
             return numero
     return None
