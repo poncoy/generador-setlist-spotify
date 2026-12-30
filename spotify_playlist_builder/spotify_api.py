@@ -45,7 +45,7 @@ GENERO_POR_PRIORIDAD = {
 }
 
 PUERTOS_OAUTH = [8888, 8889, 9090, 9091, 8765, 8766]
-SCOPE_PLAYLIST = "playlist-modify-public playlist-modify-private user-read-private user-read-email"
+SCOPE_PLAYLIST = "playlist-modify-public playlist-modify-private"
 
 # spotipy usa 5s por defecto — muy poco para crear una playlist con varias
 # decenas de canciones (o para una respuesta lenta de la API en general).

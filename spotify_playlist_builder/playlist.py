@@ -7,7 +7,7 @@ from datetime import datetime
 
 import requests
 
-from .songs import clave_orden
+from .songs import NO_ENCONTRADA, clave_orden
 from .spotify_api import SpotifyPlaylistClient
 
 LOTE_MAXIMO = 100
@@ -15,8 +15,12 @@ INTENTOS = 3
 ERRORES_DE_RED = (requests.exceptions.Timeout, requests.exceptions.ConnectionError)
 
 
+def _es_valida(cancion: dict) -> bool:
+    return bool(cancion.get("URI")) and cancion["Reproducciones"] != NO_ENCONTRADA
+
+
 def _uris_validos(canciones_data: list[dict]) -> list[str]:
-    return [c["URI"] for c in canciones_data if c.get("URI") and c["Reproducciones"] != "No encontrada"]
+    return [c["URI"] for c in canciones_data if _es_valida(c)]
 
 
 def _con_reintentos(client: SpotifyPlaylistClient, accion):
@@ -85,7 +89,7 @@ def crear_playlist_unica(client: SpotifyPlaylistClient, nombre_evento: str, canc
 def crear_playlists_por_bloque(client: SpotifyPlaylistClient, nombre_evento: str, canciones_data: list[dict]) -> bool:
     por_bloque = defaultdict(list)
     for cancion in canciones_data:
-        if cancion.get("URI") and cancion["Reproducciones"] != "No encontrada":
+        if _es_valida(cancion):
             por_bloque[cancion["Bloque"]].append(cancion)
 
     if not por_bloque:

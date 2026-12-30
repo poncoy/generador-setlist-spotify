@@ -4,6 +4,10 @@ import os
 import re
 from dataclasses import dataclass
 
+# Estados de la columna Reproducciones.
+NO_ENCONTRADA = "No encontrada"
+NO_DISPONIBLE = "No disponible"
+
 SEPARADORES = [";", ",", ":", "/", "\t", "|"]
 NOMBRES_SEPARADOR = {
     ",": "coma",

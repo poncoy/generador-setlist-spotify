@@ -14,7 +14,7 @@ from .playlist import crear_playlist_spotify
 from .scraper import METODO_NO_ENCONTRADO, ReproduccionesScraper
 from .secret_rotation import verificar_rotacion_secreto
 from .song_cache import cargar_cache, guardar_cache
-from .songs import Cancion, cargar_canciones
+from .songs import NO_DISPONIBLE, NO_ENCONTRADA, Cancion, cargar_canciones
 from .spotify_api import SpotifyPlaylistClient, ms_a_hhmss
 
 # Si menos de esta fracción de las canciones encontradas trae reproducciones, se avisa.
@@ -54,7 +54,7 @@ def procesar_cancion(
         "Orden": cancion.orden,
         "Canción": cancion.cancion,
         "Artista": cancion.artista,
-        "Reproducciones": "No encontrada",
+        "Reproducciones": NO_ENCONTRADA,
         "Duración (HH:MM:SS)": "00:00:00",
         "Género": "Desconocido",
         "Tonalidad": "Desconocida",
@@ -93,7 +93,7 @@ def procesar_cancion(
     resultado.update(
         Canción=track.nombre,
         Artista=track.artista,
-        Reproducciones=f"{reproducciones:,}" if reproducciones else "No disponible",
+        Reproducciones=f"{reproducciones:,}" if reproducciones else NO_DISPONIBLE,
         Género=track.genero,
         Tonalidad=track.tonalidad,
         BPM=track.bpm,
@@ -123,6 +123,11 @@ def procesar_cancion(
 
 def _preguntar_si_no(mensaje: str) -> bool:
     return input(mensaje).strip().lower() in ("s", "si", "y", "yes")
+
+
+def _preguntar_una_por_bloque() -> bool:
+    opcion = input("\n¿Playlist única (1) o una por bloque (2)?: ").strip()
+    return opcion == "2"
 
 
 def _resumen_bloques(canciones: list[Cancion]) -> dict[str, int]:
@@ -162,8 +167,8 @@ def _lineas_canciones_con_problemas(df: pd.DataFrame) -> list[str]:
     cuáles se encontraron pero sin número de reproducciones."""
     lineas = []
     grupos = (
-        ("No encontrada", "❌ No encontradas en Spotify"),
-        ("No disponible", "⚠️  Encontradas, pero sin reproducciones"),
+        (NO_ENCONTRADA, "❌ No encontradas en Spotify"),
+        (NO_DISPONIBLE, "⚠️  Encontradas, pero sin reproducciones"),
     )
     for valor, titulo in grupos:
         filas = df[df["Reproducciones"] == valor]
@@ -231,13 +236,62 @@ def playlists_desde_ultimo_csv() -> None:
         version, spotify_id = (cancion.version, cancion.spotify_id) if cancion else ("", "")
         track = client.buscar_track(fila["Canción"], fila["Artista"], version, spotify_id)
         if track:
-            fila.update(URI=track.uri, Reproducciones="No disponible")
+            fila.update(URI=track.uri, Reproducciones=NO_DISPONIBLE)
     guardar_cache(cache_canciones)
 
     if not client.autenticar_usuario():
         return
-    opcion = input("\n¿Playlist única (1) o una por bloque (2)?: ").strip()
-    crear_playlist_spotify(client, nombre_evento, filas, opcion == "2")
+    crear_playlist_spotify(client, nombre_evento, filas, _preguntar_una_por_bloque())
+
+
+def _guardar_csv(df: pd.DataFrame, hora_fin: datetime, total_time: float) -> str:
+    timestamp = hora_fin.strftime("%Y%m%d_%H%M%S")
+    os.makedirs(RESULTADOS_DIR, exist_ok=True)
+    nombre_archivo = f"spotify_direct_{__version__}_{timestamp}_{_formato_duracion(total_time, separador='')}.csv"
+    archivo_salida = os.path.join(RESULTADOS_DIR, nombre_archivo)
+    df.to_csv(archivo_salida, index=False, encoding="utf-8")
+    return archivo_salida
+
+
+def _imprimir_reporte_final(
+    df: pd.DataFrame, mensajes_setlist: list[str], hora_inicio: datetime, hora_fin: datetime, total_time: float
+) -> None:
+    sin_dato = {NO_ENCONTRADA, NO_DISPONIBLE}
+    encontradas = (df["Reproducciones"] != NO_ENCONTRADA).sum()
+    con_numeros = (~df["Reproducciones"].isin(sin_dato)).sum()
+
+    print("\n" + "=" * 100)
+    print("📋 REPORTE FINAL")
+    print("=" * 100)
+    for mensaje in mensajes_setlist:
+        print(mensaje)
+    print(f"🕐 Inicio:    {hora_inicio.strftime('%d/%m/%Y %H:%M:%S')}")
+    print(f"🕐 Fin:       {hora_fin.strftime('%d/%m/%Y %H:%M:%S')}")
+    print(f"⏱️  Duración:  {_formato_duracion(total_time)} para {len(df)} canciones")
+    print(f"📈 Encontradas: {encontradas}/{len(df)} | Con reproducciones: {con_numeros}/{len(df)}")
+    for linea in _lineas_canciones_con_problemas(df):
+        print(linea)
+
+    print("📡 Método de reproducciones:")
+    for metodo, cantidad in df["Método"].value_counts().items():
+        print(f"   {metodo}: {cantidad}")
+    if encontradas and con_numeros / encontradas < UMBRAL_SCRAPER_ROTO:
+        print("\n" + "🚨" * 20)
+        print(f"🚨 Solo {con_numeros} de {encontradas} canciones encontradas tienen reproducciones.")
+        print("🚨 El scraper probablemente está roto (Spotify cambió su HTML).")
+        print("🚨 Ejecuta `python3 -m spotify_playlist_builder --check` para diagnosticarlo.")
+        print("🚨" * 20 + "\n")
+
+    duracion_setlist_seg = sum(_hhmss_a_segundos(d) for d in df["Duración (HH:MM:SS)"])
+    print(f"🎼 Duración total del setlist: {_formato_duracion(duracion_setlist_seg)}")
+
+    bpm_promedio = df["BPM"].dropna()
+    if len(bpm_promedio):
+        print(f"🥁 BPM promedio: {bpm_promedio.mean():.0f} (min {bpm_promedio.min():.0f} / max {bpm_promedio.max():.0f})")
+
+    popularidad_promedio = df["Popularidad"].dropna()
+    if len(popularidad_promedio):
+        print(f"🔥 Popularidad promedio: {popularidad_promedio.mean():.0f}/100")
 
 
 def main() -> pd.DataFrame | None:
@@ -276,8 +330,7 @@ def main() -> pd.DataFrame | None:
 
     multiples_playlists = False
     if spotify_user_ok:
-        opcion = input("\n¿Playlist única (1) o una por bloque (2)?: ").strip()
-        multiples_playlists = opcion == "2"
+        multiples_playlists = _preguntar_una_por_bloque()
 
     print("\n🔍 Procesando canciones (Chrome headless para leer reproducciones)...")
     hora_inicio = datetime.now()
@@ -295,52 +348,13 @@ def main() -> pd.DataFrame | None:
     print("\n" + "=" * 100)
     print(df[COLUMNAS_RESUMEN].to_string(index=False))
 
-    timestamp = hora_fin.strftime("%Y%m%d_%H%M%S")
-    os.makedirs(RESULTADOS_DIR, exist_ok=True)
-    nombre_archivo = f"spotify_direct_{__version__}_{timestamp}_{_formato_duracion(total_time, separador='')}.csv"
-    archivo_salida = os.path.join(RESULTADOS_DIR, nombre_archivo)
-    df.to_csv(archivo_salida, index=False, encoding="utf-8")
+    archivo_salida = _guardar_csv(df, hora_fin, total_time)
     print(f"\n💾 Guardado en: {archivo_salida}")
 
     if spotify_user_ok:
         crear_playlist_spotify(client, nombre_evento, resultados, multiples_playlists)
 
-    sin_dato = {"No encontrada", "No disponible"}
-    encontradas = (df["Reproducciones"] != "No encontrada").sum()
-    con_numeros = (~df["Reproducciones"].isin(sin_dato)).sum()
-
-    print("\n" + "=" * 100)
-    print("📋 REPORTE FINAL")
-    print("=" * 100)
-    for mensaje in mensajes_setlist:
-        print(mensaje)
-    print(f"🕐 Inicio:    {hora_inicio.strftime('%d/%m/%Y %H:%M:%S')}")
-    print(f"🕐 Fin:       {hora_fin.strftime('%d/%m/%Y %H:%M:%S')}")
-    print(f"⏱️  Duración:  {_formato_duracion(total_time)} para {len(df)} canciones")
-    print(f"📈 Encontradas: {encontradas}/{len(df)} | Con reproducciones: {con_numeros}/{len(df)}")
-    for linea in _lineas_canciones_con_problemas(df):
-        print(linea)
-
-    print("📡 Método de reproducciones:")
-    for metodo, cantidad in df["Método"].value_counts().items():
-        print(f"   {metodo}: {cantidad}")
-    if encontradas and con_numeros / encontradas < UMBRAL_SCRAPER_ROTO:
-        print("\n" + "🚨" * 20)
-        print(f"🚨 Solo {con_numeros} de {encontradas} canciones encontradas tienen reproducciones.")
-        print("🚨 El scraper probablemente está roto (Spotify cambió su HTML).")
-        print("🚨 Ejecuta `python3 -m spotify_playlist_builder --check` para diagnosticarlo.")
-        print("🚨" * 20 + "\n")
-
-    duracion_setlist_seg = sum(_hhmss_a_segundos(d) for d in df["Duración (HH:MM:SS)"])
-    print(f"🎼 Duración total del setlist: {_formato_duracion(duracion_setlist_seg)}")
-
-    bpm_promedio = df["BPM"].dropna()
-    if len(bpm_promedio):
-        print(f"🥁 BPM promedio: {bpm_promedio.mean():.0f} (min {bpm_promedio.min():.0f} / max {bpm_promedio.max():.0f})")
-
-    popularidad_promedio = df["Popularidad"].dropna()
-    if len(popularidad_promedio):
-        print(f"🔥 Popularidad promedio: {popularidad_promedio.mean():.0f}/100")
+    _imprimir_reporte_final(df, mensajes_setlist, hora_inicio, hora_fin, total_time)
 
     return df
 
